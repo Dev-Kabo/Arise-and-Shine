@@ -1,6 +1,32 @@
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#primary-nav");
 
+const heroSparkles = document.querySelectorAll(".home-hero [data-speed]");
+const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+if (heroSparkles.length > 0 && !reducedMotionPreference.matches && window.matchMedia("(pointer: fine)").matches) {
+  let pointerFrame = 0;
+
+  document.addEventListener("mousemove", (event) => {
+    if (pointerFrame) {
+      return;
+    }
+
+    pointerFrame = window.requestAnimationFrame(() => {
+      const horizontal = (event.clientX / window.innerWidth - 0.5) * 2;
+      const vertical = (event.clientY / window.innerHeight - 0.5) * 2;
+
+      for (const sparkle of heroSparkles) {
+        const speed = Number(sparkle.dataset.speed);
+        sparkle.style.setProperty("--parallax-x", `${horizontal * speed}px`);
+        sparkle.style.setProperty("--parallax-y", `${vertical * speed}px`);
+      }
+
+      pointerFrame = 0;
+    });
+  }, { passive: true });
+}
+
 menuButton.addEventListener("click", () => {
   const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
   menuButton.setAttribute("aria-expanded", String(!isExpanded));
